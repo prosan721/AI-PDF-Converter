@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI ScanMerge Pro - Merge Documents & Compress to PDF (< 200KB)</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://cdn.jsdelivr.net/npm/lucide/dist/umd/lucide.min.js"></script>
+    <!-- jsPDF Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="glow-bg"></div>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo-area">
+                <div class="logo-icon">
+                    <i data-lucide="sparkles"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>AI ScanMerge <span>Pro</span></h1>
+                    <p>Double-Sided Document Merger & Optimizer</p>
+                </div>
+            </div>
+            <div class="security-badge">
+                <i data-lucide="shield-check"></i>
+                <span>Local & Secure • 100% Client-Side</span>
+            </div>
+        </header>
+
+        <!-- Main Workspace -->
+        <main class="workspace-grid">
+            
+            <!-- Left Panel: Controls & Uploads -->
+            <section class="control-panel panel-card">
+                <div class="panel-section">
+                    <h2 class="section-title"><i data-lucide="image-plus"></i> Upload Document Sides</h2>
+                    <p class="section-subtitle">Upload front and back parts of your ID, card or certificate (JPG, PNG)</p>
+                    
+                    <div class="upload-grid">
+                        <!-- Front Card Upload -->
+                        <div class="upload-box" id="front-dropzone">
+                            <input type="file" id="front-file-input" accept="image/*" class="file-input">
+                            <div class="upload-placeholder" id="front-placeholder">
+                                <i data-lucide="file-up" class="upload-icon"></i>
+                                <span class="upload-label">Front Side Image</span>
+                                <span class="upload-subtext">Drag & drop or browse</span>
+                            </div>
+                             <div class="upload-preview hidden" id="front-preview-container">
+                                 <img id="front-preview-img" alt="Front Preview">
+                                 <div class="upload-overlay">
+                                     <button class="action-btn-sm" id="btn-crop-front" title="Crop Image">
+                                         <i data-lucide="crop"></i>
+                                     </button>
+                                     <button class="action-btn-sm" id="btn-rotate-front" title="Rotate 90°">
+                                         <i data-lucide="rotate-cw"></i>
+                                     </button>
+                                     <button class="action-btn-sm danger" id="btn-remove-front" title="Remove">
+                                         <i data-lucide="trash-2"></i>
+                                     </button>
+                                 </div>
+                             </div>
+                         </div>
+ 
+                         <!-- Back Card Upload -->
+                         <div class="upload-box" id="back-dropzone">
+                             <input type="file" id="back-file-input" accept="image/*" class="file-input">
+                             <div class="upload-placeholder" id="back-placeholder">
+                                 <i data-lucide="file-up" class="upload-icon"></i>
+                                 <span class="upload-label">Back Side Image</span>
+                                 <span class="upload-subtext">Drag & drop or browse</span>
+                             </div>
+                             <div class="upload-preview hidden" id="back-preview-container">
+                                 <img id="back-preview-img" alt="Back Preview">
+                                 <div class="upload-overlay">
+                                     <button class="action-btn-sm" id="btn-crop-back" title="Crop Image">
+                                         <i data-lucide="crop"></i>
+                                     </button>
+                                     <button class="action-btn-sm" id="btn-rotate-back" title="Rotate 90°">
+                                         <i data-lucide="rotate-cw"></i>
+                                     </button>
+                                     <button class="action-btn-sm danger" id="btn-remove-back" title="Remove">
+                                         <i data-lucide="trash-2"></i>
+                                     </button>
+                                 </div>
+                             </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Local Phone Sync Section -->
+                <div class="panel-section" id="phone-sync-section">
+                    <h2 class="section-title"><i data-lucide="smartphone"></i> Local Phone Sync</h2>
+                    <p class="section-subtitle">Sync documents directly from your phone's camera</p>
+                    <div class="sync-container">
+                        <div class="sync-info-box" id="sync-info-box">
+                            <div class="qr-wrapper">
+                                <img id="sync-qr-code" alt="Scan QR Code to Sync" src="">
+                            </div>
+                            <div class="sync-instructions">
+                                <span class="step-num">1</span>
+                                <p>Connect phone to the same Wi-Fi.</p>
+                                <span class="step-num">2</span>
+                                <p>Scan QR or open: <a id="sync-url" href="#" target="_blank">loading...</a></p>
+                            </div>
+                        </div>
+                        
+                        <div class="synced-files-wrapper">
+                            <label class="control-label">Synced Files on Server</label>
+                            <div class="synced-files-list" id="synced-files-list">
+                                <div class="no-files-text">No synced files. Send some from your phone!</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Document Enhancements -->
+                <div class="panel-section">
+                    <h2 class="section-title"><i data-lucide="wand-2"></i> AI Intelligent Filter</h2>
+                    <p class="section-subtitle">Enhance readablity, clean shadows, and optimize contrast</p>
+                    <div class="filter-options-grid">
+                        <button class="filter-btn active" data-filter="original">
+                            <i data-lucide="image"></i>
+                            <span>Original</span>
+                        </button>
+                        <button class="filter-btn" data-filter="scan">
+                            <i data-lucide="sparkles"></i>
+                            <span>AI Doc Enhancer</span>
+                        </button>
+                        <button class="filter-btn" data-filter="grayscale">
+                            <i data-lucide="binary"></i>
+                            <span>Grayscale</span>
+                        </button>
+                        <button class="filter-btn" data-filter="high-contrast">
+                            <i data-lucide="contrast"></i>
+                            <span>Mono Text</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Page & Layout Layout Engine -->
+                <div class="panel-section">
+                    <h2 class="section-title"><i data-lucide="layout"></i> Page Layout Settings</h2>
+                    <div class="control-row">
+                        <div class="control-group">
+                            <label class="control-label">PDF Page Layout</label>
+                            <div class="toggle-group">
+                                <button class="toggle-btn active" id="mode-multipage">
+                                    <i data-lucide="files"></i> Separate Pages
+                                </button>
+                                <button class="toggle-btn" id="mode-combine">
+                                    <i data-lucide="copy"></i> Combine on 1 Page
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="control-row" id="layout-direction-row" style="display: none;">
+                        <div class="control-group">
+                            <label class="control-label">Layout Direction</label>
+                            <div class="toggle-group">
+                                <button class="toggle-btn active" id="layout-vertical">
+                                    <i data-lucide="rows-3"></i> Vertical (A4 Stack)
+                                </button>
+                                <button class="toggle-btn" id="layout-horizontal">
+                                    <i data-lucide="columns-3"></i> Horizontal
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="control-row-grid" id="layout-spacing-grid" style="display: none;">
+                        <div class="control-group">
+                            <label class="control-label" for="spacing-slider">Document Spacing</label>
+                            <div class="slider-wrapper">
+                                <input type="range" id="spacing-slider" min="0" max="100" value="30" class="styled-slider">
+                                <span class="slider-value" id="spacing-val">30px</span>
+                            </div>
+                        </div>
+                        <div class="control-group">
+                            <label class="control-label" for="margin-slider">Page Margins</label>
+                            <div class="slider-wrapper">
+                                <input type="range" id="margin-slider" min="0" max="100" value="40" class="styled-slider">
+                                <span class="slider-value" id="margin-val">40px</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="control-row">
+                        <div class="control-group">
+                            <label class="control-label" for="doc-type">Target Card Type</label>
+                            <select id="doc-type" class="styled-select">
+                                <option value="fit-page">Fit Full Page Width (A4 Document Scan)</option>
+                                <option value="id-card">Standard ID Card / Driving License (Fit Aspect Ratio)</option>
+                                <option value="passport">Passport / Large Certificate Size</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Size & Quality Optimizer -->
+                <div class="panel-section">
+                    <h2 class="section-title"><i data-lucide="compress"></i> AI Smart Compressor</h2>
+                    <p class="section-subtitle">Limits the output PDF size to prevent portal upload rejections</p>
+                    <div class="compression-controls">
+                        <div class="control-group">
+                            <div class="label-with-toggle">
+                                <label class="control-label" for="size-limit-select">Target PDF Size Limit</label>
+                                <div class="badge-accent">Smart Limit Active</div>
+                            </div>
+                            <div class="limit-input-container">
+                                <select id="size-limit-select" class="styled-input" style="appearance: auto; padding-right: 1rem;">
+                                    <option value="100">100 KB</option>
+                                    <option value="200" selected>200 KB</option>
+                                    <option value="300">300 KB</option>
+                                    <option value="500">500 KB</option>
+                                    <option value="1000">1 MB</option>
+                                    <option value="2000">2 MB</option>
+                                    <option value="custom">Custom (KB)...</option>
+                                </select>
+                                <input type="number" id="size-limit-input" value="200" min="50" max="5000" class="styled-input hidden" style="margin-left: 0.5rem; width: 80px;">
+                                <span class="input-unit hidden" id="custom-size-unit">KB</span>
+                            </div>
+                        </div>
+                        
+                        <div class="compress-mode-info">
+                            <i data-lucide="info"></i>
+                            <span>The AI engine automatically adjusts processing parameters & JPEG sub-sampling dynamically to guarantee a size below this threshold.</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Panel: Live Canvas & PDF Viewer -->
+            <section class="preview-panel panel-card">
+                <div class="panel-header-preview">
+                    <h2 class="section-title"><i data-lucide="eye"></i> Live Merged Preview</h2>
+                    <button class="btn-text-sm" id="btn-reset-workspace"><i data-lucide="refresh-cw"></i> Reset</button>
+                </div>
+
+                <!-- Main Viewport -->
+                <div class="preview-viewport" id="preview-viewport">
+                    <!-- Preview Canvas Container -->
+                    <div class="canvas-container" id="canvas-container">
+                        <!-- Fallback empty state -->
+                        <div class="empty-preview-state" id="empty-preview-state">
+                            <div class="state-icon-pulse">
+                                <i data-lucide="file-image"></i>
+                            </div>
+                            <h3>Awaiting Document Uploads</h3>
+                            <p>Upload both front and back parts to automatically render a live merged print preview of the document page.</p>
+                        </div>
+                        <canvas id="output-canvas" class="hidden"></canvas>
+                    </div>
+                </div>
+
+                <!-- Optimization Metrics & Actions -->
+                <div class="preview-actions-area">
+                    <div class="status-indicators">
+                        <div class="status-card" id="status-card-size">
+                            <span class="status-label">Estimated PDF Size</span>
+                            <div class="status-value-group">
+                                <span class="status-val highlight" id="pdf-size-display">-- KB</span>
+                                <span class="status-slash">/</span>
+                                <span class="status-target" id="pdf-size-target">200 KB</span>
+                            </div>
+                            <div class="progress-bar-container">
+                                <div class="progress-bar-fill" id="pdf-size-progress" style="width: 0%"></div>
+                            </div>
+                        </div>
+
+                        <div class="status-card" id="status-card-meta">
+                            <span class="status-label">Engine Optimization</span>
+                            <span class="status-val-text text-dim" id="engine-status">Waiting for files...</span>
+                            <div class="ai-running-pulse hidden" id="ai-pulse-indicator">
+                                <div class="pulse-ring"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="control-group" id="filename-group" style="margin-bottom: 1rem;">
+                        <label class="control-label" for="output-filename">Save Document As</label>
+                        <div class="limit-input-container">
+                            <input type="text" id="output-filename" value="Optimized_Document" class="styled-input" placeholder="Document Name" style="flex: 1;">
+                            <span class="input-unit" style="background: rgba(255,255,255,0.05); color: #8fa0c0;">.pdf</span>
+                        </div>
+                    </div>
+
+                    <button class="download-btn disabled" id="btn-download-pdf" disabled>
+                        <i data-lucide="download"></i>
+                        <span>Generate & Download Optimized PDF</span>
+                    </button>
+                    
+                    <p class="privacy-note"><i data-lucide="lock"></i> Your data remains strictly local. No images are sent to any remote server.</p>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Interactive Crop Modal -->
+    <div class="modal-overlay hidden" id="crop-modal">
+        <div class="crop-modal-card">
+            <div class="modal-header">
+                <h2><i data-lucide="crop"></i> Crop & Align Document</h2>
+                <button class="modal-close-btn" id="btn-close-crop-modal"><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="cropper-container">
+                    <canvas id="cropper-canvas"></canvas>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <div class="ratio-presets">
+                    <button class="ratio-btn active" data-ratio="free">Free</button>
+                    <button class="ratio-btn" data-ratio="1-1">1:1 Square</button>
+                    <button class="ratio-btn" data-ratio="id-card">ID Card (3:2)</button>
+                    <button class="ratio-btn" data-ratio="a4">A4 Page (1:1.41)</button>
+                </div>
+                <div class="modal-actions">
+                    <button class="btn-text-sm" id="btn-crop-reset"><i data-lucide="rotate-ccw"></i> Reset</button>
+                    <div class="button-group-right">
+                        <button class="action-btn-secondary" id="btn-crop-cancel">Cancel</button>
+                        <button class="download-btn" id="btn-crop-apply">Apply Crop</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile Sync Dashboard (Only shown on mobile screen sizes) -->
+    <div class="mobile-sync-container hidden" id="mobile-sync-container">
+        <div class="mobile-card">
+            <div class="logo-area center">
+                <div class="logo-icon">
+                    <i data-lucide="sparkles"></i>
+                </div>
+                <h2>AI ScanMerge Sync</h2>
+                <p>Double-Sided Document Sync Engine</p>
+            </div>
+            
+            <!-- Auth Form -->
+            <div class="mobile-section" id="mobile-auth-section">
+                <h3>Passcode Required</h3>
+                <p>Enter the passcode displayed on the PC screen to start uploading documents.</p>
+                <div class="input-group-mobile">
+                    <input type="password" id="mobile-passcode" placeholder="Enter Passcode (e.g. 2026)" class="styled-input center">
+                    <button class="download-btn" id="btn-mobile-login">Verify & Connect</button>
+                    <p class="error-msg hidden" id="login-error"></p>
+                </div>
+            </div>
+            
+            <!-- Upload Form -->
+            <div class="mobile-section hidden" id="mobile-upload-section">
+                <div class="connection-status">
+                    <i data-lucide="wifi"></i>
+                    <span>Connected to PC Workspace</span>
+                </div>
+                <h3>Send Document Side</h3>
+                <p>Take a photo of your ID, card or certificate to send it instantly to your PC.</p>
+                
+                <div class="mobile-tabs">
+                    <button class="mobile-tab-btn active" id="tab-photo">
+                        <i data-lucide="camera"></i> Take Photo
+                    </button>
+                    <button class="mobile-tab-btn" id="tab-document">
+                        <i data-lucide="file-text"></i> Upload Document
+                    </button>
+                </div>
+                
+                <div class="mobile-upload-box" id="mobile-dropzone">
+                    <input type="file" id="mobile-file-input" accept="image/*" capture="environment" class="file-input">
+                    <input type="file" id="mobile-doc-input" accept=".pdf,.doc,.docx,.txt,.xls,.xlsx,*/*" class="file-input hidden">
+                    
+                    <div class="upload-placeholder" id="mobile-placeholder">
+                        <i data-lucide="camera" class="upload-icon-large" id="mobile-placeholder-icon"></i>
+                        <span class="upload-label" id="mobile-placeholder-label">Take Photo / Browse</span>
+                        <span class="upload-subtext" id="mobile-placeholder-subtext">Tap to trigger camera</span>
+                    </div>
+                    <div class="mobile-preview hidden" id="mobile-preview-container">
+                        <img id="mobile-preview-img" alt="Mobile Preview">
+                        <div id="mobile-preview-doc" class="hidden">
+                            <i data-lucide="file" class="doc-icon-large"></i>
+                            <p id="mobile-preview-doc-name" class="doc-name"></p>
+                        </div>
+                    </div>
+                </div>
+                
+                <button class="download-btn disabled" id="btn-mobile-upload" disabled>
+                    <i data-lucide="send"></i>
+                    <span>Send to PC Workspace</span>
+                </button>
+                
+                <button class="btn-text-sm center" id="btn-mobile-logout">Disconnect Device</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script Entrypoint -->
+    <script type="module" src="app.js"></script>
+    <script>
+        // Initialize lucide icons
+        lucide.createIcons();
+    </script>
+</body>
+</html>

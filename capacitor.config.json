@@ -1,0 +1,9 @@
+{
+  "appId": "com.aiscanmerge.app",
+  "appName": "AI ScanMerge Pro",
+  "webDir": "dist",
+  "bundledWebRuntime": false,
+  "server": {
+    "cleartext": true
+  }
+}
